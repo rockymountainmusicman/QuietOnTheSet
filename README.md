@@ -1,7 +1,7 @@
 # Quiet On The Set
 
 Spectral noise suppression: hiss, hum, room tone, fans, air conditioning, amp noise, tape hiss. Teach it the noise with
-**Learn**, or let it find the noise floor by itself (**Adaptive**). A uFx plugin, built as a VST3 and a standalone app with
+**Learn**, or let it find the noise floor by itself (**Adaptive**). An Umberfield plugin, built as a VST3 and a standalone app with
 JUCE 8. Stereo or mono. An independent design, not affiliated with or modelled on any other product.
 
 ## Quick start
@@ -38,7 +38,7 @@ while you play.
 
 ## Presets
 The bar at the top of the window lists the factory presets and **Your presets**. **<** and **>** step through them. **Save** asks for
-a name and stores all the current settings, including the noise print, in `Documents / uFx Presets / Quiet On The Set` (a small
+a name and stores all the current settings, including the noise print, in `Documents / Umberfield Presets / Quiet On The Set` (a small
 `.ufxpreset` file, safe to copy to another computer); **Delete** moves one of your presets to the trash, and **Open the presets
 folder** shows them. A factory preset changes the settings but keeps your noise print. The same presets appear in the Quiet On The
 Set built into The Workshop.
@@ -59,12 +59,12 @@ The installer always installs the VST3, optionally the standalone app, and can p
 
 Every push builds all three on GitHub. Open the run under **Actions** and download from its artifacts:
 
-- **QuietOnTheSet-Windows** (from *Build*): run `QuietOnTheSet-Setup.exe`. The VST3 goes to `C:\Program Files\Common Files\VST3\uFx Audio`, the app to
-  `C:\Program Files\uFx Audio`, with a Desktop shortcut if you want one.
-  A copy from before the uFx Audio folder is removed. The bare VST3 is in the download too.
+- **QuietOnTheSet-Windows** (from *Build*): run `QuietOnTheSet-Setup.exe`. The VST3 goes to `C:\Program Files\Common Files\VST3\Umberfield Audio`, the app to
+  `C:\Program Files\Umberfield Audio`, with a Desktop shortcut if you want one.
+  A copy from before the Umberfield Audio folder is removed. The bare VST3 is in the download too.
 - **QuietOnTheSet-Mac** (from *Build Mac*): open `QuietOnTheSet-Mac.pkg`, for Intel and Apple Silicon, macOS 11 or later. It installs the VST3, the Audio
-  Unit (Logic, GarageBand), and the app in *Applications / uFx Audio* with a Desktop shortcut if you want one. It is not signed with an Apple developer account, so the first time macOS
+  Unit (Logic, GarageBand), and the app in *Applications / Umberfield Audio* with a Desktop shortcut if you want one. It is not signed with an Apple developer account, so the first time macOS
   blocks it: open *System Settings > Privacy & Security* and click *Open Anyway*.
-- **QuietOnTheSet-Linux** (from *Build*): unpack `QuietOnTheSet-Linux.tar.gz` and run `./install.sh`. The VST3 goes to `~/.vst3/uFx Audio`, the app to
+- **QuietOnTheSet-Linux** (from *Build*): unpack `QuietOnTheSet-Linux.tar.gz` and run `./install.sh`. The VST3 goes to `~/.vst3/Umberfield Audio`, the app to
   the applications menu, with a Desktop shortcut if you want one.
   `./install.sh --uninstall` removes it. Built on Ubuntu 24.04 (needs glibc 2.39 or later).
