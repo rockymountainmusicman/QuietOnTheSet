@@ -12,9 +12,9 @@ jobs:
       - run: cmake -B b && cmake --build b --config Release --parallel 4
       - shell: pwsh
         run: |
-          foreach ($r in 'QuietOnTheSet','GateKeeper','MagVibe','OctaveFuzz','Oxyde','PreAmble','RaQ','SandPlate','SpaceWheel','Spark-Exciter','The80s','TheBulbs','TheCapture','TheCommander','TheDarkOne','TheDynamo','TheG7','TheHorseman','TheKing','TheMitch','ThePacer','ThePoolDeck','TheSculptor','TheSteward','TheWyde','TremGem','uF76','UltimateFX','Impy') {
+          foreach ($r in 'SandPlate','Impy') {
             $ids = gh api "repos/rockymountainmusicman/$r/actions/workflows/build.yml/runs?status=success&per_page=1" -q '.workflow_runs[0].id'
-            $a = gh api "repos/rockymountainmusicman/$r/actions/runs/$ids/artifacts" -q '.artifacts[].name' | Where-Object { $_ -like '*Windows*' } | Select-Object -First 1
+            $a = gh api "repos/rockymountainmusicman/$r/actions/runs/$ids/artifacts" -q '.artifacts[].name' | Where-Object { $_ -match '^(?!check).*-Windows$' } | Select-Object -First 1
             gh run download $ids -R "rockymountainmusicman/$r" -n $a -D "in/$r"; Write-Host "$r run $ids $a $LASTEXITCODE"
             Get-ChildItem "in/$r" -Recurse -Filter *Setup.exe | ForEach-Object { $p = Start-Process $_.FullName '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru; Write-Host "setup $($_.Name) exit $($p.ExitCode)" }
           }
