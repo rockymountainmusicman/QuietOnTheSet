@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "bookends/BookendsStrip.h"
 
 using APF = juce::AudioParameterFloat;
 
@@ -55,7 +56,7 @@ QuietProcessor::QuietProcessor()
     : AudioProcessor (BusesProperties()
                           .withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      apvts (*this, nullptr, "STATE", createLayout())
+      apvts (*this, nullptr, "STATE", umberfield::Bookends::with (createLayout()))
 {
     denoiser.prepare (48000.0);
     setLatencySamples (denoiser.latencySamples());
@@ -87,6 +88,7 @@ quiet::Params QuietProcessor::readParams() const
 
 void QuietProcessor::prepareToPlay (double sampleRate, int)
 {
+    bookends.prepare (sampleRate);
     denoiser.prepare (sampleRate);   // the noise print is kept (it is stored by frequency, so it fits any sample rate)
     denoiser.update (readParams());
     setLatencySamples (denoiser.latencySamples());
@@ -94,6 +96,7 @@ void QuietProcessor::prepareToPlay (double sampleRate, int)
 
 void QuietProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
+    const auto bookended = bookends.around (buffer);
     juce::ScopedNoDenormals noDenormals;
     const int n = buffer.getNumSamples(), nch = buffer.getNumChannels();
     if (n == 0 || nch == 0) return;
@@ -151,7 +154,7 @@ void QuietProcessor::applyPreset (int index)
 {
     const auto& t = presetTable();
     if (! juce::isPositiveAndBelow (index, (int) t.size())) return;
-    for (auto* prm : getParameters())
+    for (auto* prm : umberfield::Bookends::others (getParameters()))
         if (auto* p = dynamic_cast<juce::RangedAudioParameter*> (prm))
             if (p->paramID != "output") p->setValueNotifyingHost (p->getDefaultValue());
     for (const auto& kv : t[(size_t) index].values)
@@ -160,7 +163,7 @@ void QuietProcessor::applyPreset (int index)
     // the noise print is kept: a factory preset changes the settings, not what your noise sounds like
 }
 
-juce::AudioProcessorEditor* QuietProcessor::createEditor() { return new QuietEditor (*this); }
+juce::AudioProcessorEditor* QuietProcessor::createEditor() { return umberfield::withBookends (new QuietEditor (*this), apvts); }
 
 void QuietProcessor::getStateInformation (juce::MemoryBlock& dest)
 {
@@ -180,6 +183,7 @@ void QuietProcessor::getStateInformation (juce::MemoryBlock& dest)
 
 void QuietProcessor::setStateInformation (const void* data, int size)
 {
+    bookends.off();   // songs from before Bookends open without it
     if (auto xml = getXmlFromBinary (data, size))
         if (xml->hasTagName (apvts.state.getType()))
         {

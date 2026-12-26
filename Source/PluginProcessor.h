@@ -2,6 +2,7 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "dsp/QuietDsp.h"
+#include "bookends/Bookends.h"
 
 // Quiet On The Set: spectral noise suppression with a learned noise print and an adaptive noise floor (see dsp/QuietDsp.h).
 class QuietProcessor : public juce::AudioProcessor
@@ -33,6 +34,7 @@ public:
     void setStateInformation (const void*, int) override;
 
     juce::AudioProcessorValueTreeState apvts;
+    umberfield::Bookends bookends { *this, apvts };   // the pedal's booster and Fetzer Valve, around the whole plugin
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
 
     int getNumPresets() const;
