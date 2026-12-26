@@ -28,7 +28,7 @@ frequency band and keeps up with noise that changes.
 | Stereo link | Both sides get the same reduction, so the image does not move (on by default) |
 | Listen to noise | Plays only what is removed |
 
-The spectrum shows the input (grey), the output (teal), the noise level (orange) and the threshold (dashed). The number at the
+The spectrum shows the input (grey), the output (green), the noise level (red) and the threshold (dashed). The number at the
 top right is the average reduction across the band right now.
 
 ## Latency
