@@ -1,10 +1,12 @@
 #pragma once
 
 #include "PluginProcessor.h"
-#include "Look.h"
+#include "Engraved.h"
 #include "UserPresets.h"
 
-// The spectrum: input (grey), output (teal), the noise level (orange) and the threshold (dashed), 20 Hz to 20 kHz.
+// The panel, after the plugin's icon: a film set's clapperboard, with the studio's "Quiet Please" sign beside it.
+
+// The slate, with the spectrum in chalk: input (grey), output (green), the noise level (red) and the threshold (dashed), 20 Hz to 20 kHz.
 // The Low / High band is shaded; drag its edges to move them.
 class QuietSpectrumView : public juce::Component
 {
@@ -16,14 +18,39 @@ public:
     void mouseUp (const juce::MouseEvent&) override;
     void mouseMove (const juce::MouseEvent&) override;
     void tick();
+    float takenDb() const;      // how much quieter the output is than the input, over the whole spectrum
 private:
     float xOf (double hz) const;
     double hzOf (float x) const;
     float yOf (float db) const;
     QuietProcessor& proc;
+    engraved::SharedFonts fonts;
     std::array<float, quiet::kDisplay> in {}, out {}, noise {}, thresh {};
     int lastFrames = -1;
     juce::RangedAudioParameter* dragging = nullptr;
+};
+
+// The striped sticks on top of the slate. They stand open while sound gets through and come down as the noise is taken away.
+class ClapperView : public juce::Component
+{
+public:
+    ClapperView() { setInterceptsMouseClicks (false, false); }
+    void paint (juce::Graphics&) override;
+    void set (float hush);      // 0: everything passes, 1: all of the reduction at work
+private:
+    float open = 1.0f;
+};
+
+// The sign over the studio door: lit as far as the noise is being turned down, and red while the plugin listens to the noise.
+class SignView : public juce::Component
+{
+public:
+    void paint (juce::Graphics&) override;
+    void set (float hush, bool isLearning);
+private:
+    engraved::SharedFonts fonts;
+    float glow = 0.0f;
+    bool learning = false;
 };
 
 class QuietEditor : public juce::AudioProcessorEditor,
@@ -44,15 +71,21 @@ private:
 
     void timerCallback() override;
     void setupKnob (Knob&, const juce::String& id, const juce::String& title, const juce::String& suffix);
+    void drawStill (juce::Graphics&);
 
-    PedalLookAndFeel look { juce::Colour (0xff35c8b4) };   // must stay the first member
+    engraved::Look look { { engraved::colour::mint, engraved::colour::steel,
+                            juce::Colour (0xff2f343a), engraved::colour::paper, 10, 0.05f } };   // black knobs with white caps, like the slate; must stay the first member
 
     QuietProcessor& processor;
     juce::Component content;
-    static constexpr int baseW = 920, baseH = 560;
+    static constexpr int baseW = 960, baseH = 656;
+    engraved::Still scene;
+    juce::Typeface::Ptr nameFace;
 
     QuietSpectrumView spectrum;
-    juce::TextButton learnBtn { "LEARN" }, clearBtn { "Clear print" };
+    ClapperView clapper;
+    SignView sign;
+    juce::TextButton learnBtn { "Learn" }, clearBtn { "Clear print" };
     juce::Label printLabel, meterLabel;
     juce::ComboBox modeBox;
     std::unique_ptr<CA> modeAtt;

@@ -3,7 +3,7 @@
 ;   app           C:\Program Files\Umberfield Audio\Quiet On The Set, with a Desktop shortcut you can untick
 ; Versions from before the Umberfield Audio folder are removed first, so no plugin is there twice. Presets and settings are kept.
 #ifndef MyVersion
-  #define MyVersion "0.1.1"
+  #define MyVersion "0.2.0"
 #endif
 #define MyApp "Quiet On The Set"
 #define MyVst3 "Quiet On The Set.vst3"
